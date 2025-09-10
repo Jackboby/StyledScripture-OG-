@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>StyledScriptureRB</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bible Formatter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2em;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-bottom: 0.5em;
+    }
+
+    input, button {
+      padding: 0.7em;
+      margin: 0.5em 0;
+      font-size: 1em;
+      border: 5px solid #A3B18A;
+      border-radius: 10px;
+    }
+    
+    input[type="text"] {
+    color: #56565E;
+    font-family: "Georgia", sans-serif
+  }
+    
+    #output {
+      white-space: pre-wrap;
+      background: #fff;
+      color: #56565E;
+      padding: 1em;
+      border: 5px solid #DAD7CD;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 700px;
+      margin-top: 1em;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    button {
+      cursor: pointer;
+      background: #B1968C;
+      font-family: "Georgia", bold;
+      color: #4B4A53;
+      border: 5px solid #DAD7CD;
+    }
+    
+    .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  justify-content: center;
+  margin: 1em 0;
+}
+    #copyBtn { background: #7D82B8; }
+    #shareBtn { background: #F6BD60; }
+    #toggleTranslationBtn { background: #EF798A; }
+  </style>
+</head>
+<body>
+  <style>  
+    .banner {
+  width: 100vw;
+  left: 0;
+  right: 0;
+  background-color: #A3B18A;
+  position: relative;
+  height: 100px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding-left: 30px;
+  border: 5px solid #DAD7CD;
+}
+
+
+    .title {
+      display: flex;
+      position: relative;
+      z-index: 2;
+    }
+
+    .letter {
+      display: inline-block;
+      font-size: 40px;
+      box-shadow: 0 0 0 white;
+      padding: 4px 6px;
+      margin-right: 2px;
+      transition: all 0.4s ease-in-out;
+      transform-origin: left;
+      color: #4B4A53;
+      text-shadow: -1px -1px 0 #A3B18A, 1px -1px 0 #A3B18A, -1px 1px 0 #A3B18A, 1px 1px 0 #A3B18A;
+    }
+
+    .scrolling-text {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  font-family: 'Georgia', serif;
+  font-size: 50px;
+  color: #DAD7CD;
+  opacity: 0.3;
+  white-space: nowrap;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes scrollSingle {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+  </style>
+  <div class="banner">
+    <div class="title" id="title"></div>
+    <div class="scrolling-text" id="scrollingText"></div>
+  </div>
+  <script>
+    const fonts = [
+      'Arial', 'Georgia', 'Courier New', 'Verdana', 'Times New Roman', 'Trebuchet MS',
+      'Lucida Console', 'Comic Sans MS', 'Palatino Linotype'
+    ];
+
+    const verses = [
+      "For God so loved the world... - John 3:16",
+      "The Lord is my shepherd... - Psalm 23:1",
+      "In the beginning God created... - Genesis 1:1",
+      "I can do all things through Christ... - Philippians 4:13",
+      "Trust in the Lord with all your heart... - Proverbs 3:5",
+      "Be still, and know that I am God. - Psalm 46:10",
+      "Jesus wept. - John 11:35",
+      "Walk by faith, not by sight. - 2 Corinthians 5:7"
+    ];
+
+    const titleText = "StyledScripture";
+    const titleContainer = document.getElementById("title");
+    const scrollingContainer = document.getElementById("scrollingText");
+
+    // Create letter spans
+    titleText.split("").forEach((char, i) => {
+      const span = document.createElement("span");
+      span.classList.add("letter");
+      span.textContent = char;
+      titleContainer.appendChild(span);
+    });
+
+    function getRandomRotation() {
+      return (Math.random() * 30 - 15).toFixed(2); // -15 to +15 degrees
+    }
+
+    function updateTitleFonts() {
+      const letters = document.querySelectorAll(".letter");
+      letters.forEach((letter, i) => {
+        const font = fonts[Math.floor(Math.random() * fonts.length)];
+        const delay = (Math.random() * 4 + 0.1).toFixed(2); // 0.1s to 0.7s
+        const rotation = getRandomRotation();
+
+        letter.style.transition = `all ${delay}s ease`;
+        letter.style.fontFamily = font;
+        letter.style.transform = `rotate(${rotation}deg)`;
+      });
+    }
+
+    setInterval(updateTitleFonts, 1300);
+    updateTitleFonts();
+
+    // --- SCROLLING VERSE SYSTEM ---
+    function scrollVerse() {
+  const verse = verses[Math.floor(Math.random() * verses.length)];
+
+  // Clear old content
+  scrollingContainer.innerHTML = "";
+
+  const span = document.createElement("span");
+  span.textContent = verse;
+  span.style.display = "inline-block";
+  scrollingContainer.appendChild(span);
+
+  // Wait for it to be rendered
+  requestAnimationFrame(() => {
+    const spanWidth = span.offsetWidth;
+    const containerWidth = window.innerWidth;
+    const totalDistance = containerWidth + spanWidth;
+    const duration = 20000; // 20 seconds
+
+    let startTime = null;
+
+    function animateScroll(currentTime) {
+      if (!startTime) startTime = currentTime;
+      const elapsed = currentTime - startTime;
+
+      const progress = elapsed / duration;
+      const translateX = containerWidth - progress * totalDistance;
+
+      span.style.transform = `translateX(${translateX}px)`;
+
+      if (progress < 1) {
+        requestAnimationFrame(animateScroll);
+      } else {
+        scrollVerse(); // Trigger the next verse
+      }
+    }
+
+    requestAnimationFrame(animateScroll);
+  });
+}
+
+scrollVerse();
+  </script>
+
+</body>
+</html>
+
+  <input type="text" id="referenceInput" placeholder="e.g. Psalm 103:14 or John 3:16-17" size="40">
+  <div class="button-row">
+  <button onclick="fetchAndFormat()">Format Verse</button>
+  <button id="copyBtn" onclick="copyOutput()">Copy Formatted Text</button>
+  <button id="shareBtn" onclick="shareOutput()">Share Text</button>
+  <button id="toggleTranslationBtn" onclick="toggleTranslation()">Hide Translation</button>
+</div>
+
+  <div id="output"></div>
+
+  <script>
+    const superscriptNumbers = {
+      '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+      '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+    };
+
+    const verseTextMap = {
+      a: '𝖺', b: '𝖻', c: '𝖼', d: '𝖽', e: '𝖾', f: '𝖿', g: '𝗀',
+      h: '𝗁', i: '𝗂', j: '𝗃', k: '𝗄', l: '𝗅', m: '𝗆', n: '𝗇',
+      o: '𝗈', p: '𝗉', q: '𝗊', r: '𝗋', s: '𝗌', t: '𝗍', u: '𝗎',
+      v: '𝗏', w: '𝗐', x: '𝗑', y: '𝗒', z: '𝗓',
+      A: '𝖠', B: '𝖡', C: '𝖢', D: '𝖣', E: '𝖤', F: '𝖥', G: '𝖦',
+      H: '𝖧', I: '𝖨', J: '𝖩', K: '𝖪', L: '𝖫', M: '𝖬', N: '𝖭',
+      O: '𝖮', P: '𝖯', Q: '𝖰', R: '𝖱', S: '𝖲', T: '𝖳', U: '𝖴',
+      V: '𝖵', W: '𝖶', X: '𝖷', Y: '𝖸', Z: '𝖹'
+    };
+
+    const titleMap = {
+      a: '𝐚', b: '𝐛', c: '𝐜', d: '𝐝', e: '𝐞', f: '𝐟', g: '𝐠',
+      h: '𝐡', i: '𝐢', j: '𝐣', k: '𝐤', l: '𝐥', m: '𝐦', n: '𝐧',
+      o: '𝐨', p: '𝐩', q: '𝐪', r: '𝐫', s: '𝐬', t: '𝐭', u: '𝐮',
+      v: '𝐯', w: '𝐰', x: '𝐱', y: '𝐲', z: '𝐳',
+      A: '𝐀', B: '𝐁', C: '𝐂', D: '𝐃', E: '𝐄', F: '𝐅', G: '𝐆',
+      H: '𝐇', I: '𝐈', J: '𝐉', K: '𝐊', L: '𝐋', M: '𝐌', N: '𝐍',
+      O: '𝐎', P: '𝐏', Q: '𝐐', R: '𝐑', S: '𝐒', T: '𝐓', U: '𝐔',
+      V: '𝐕', W: '𝐖', X: '𝐗', Y: '𝐘', Z: '𝐙',
+      '0': '𝟎', '1': '𝟏', '2': '𝟐', '3': '𝟑', '4': '𝟒',
+      '5': '𝟓', '6': '𝟔', '7': '𝟕', '8': '𝟖', '9': '𝟗',
+      ':': ':', ' ': ' '
+    };
+
+    function toBoldTitle(text) {
+      return text.split('').map(c => titleMap[c] || c).join('');
+    }
+
+    function toSuperscript(num) {
+      return num.toString().split('').map(c => superscriptNumbers[c] || c).join('');
+    }
+
+    function toVerseText(text) {
+      return text.split('').map(c => verseTextMap[c] || c).join('');
+    }
+
+    function toSmallCaps(text) {
+      const map = { w: 'ᴡ', e: 'ᴇ', b: 'ʙ' };
+      return text.toLowerCase().split('').map(c => map[c] || c).join('');
+    }
+
+    let includeTranslation = true;
+
+    async function fetchAndFormat() {
+      const input = document.getElementById('referenceInput').value.trim();
+      const output = document.getElementById('output');
+      output.textContent = 'Loading...';
+
+      const apiUrl = `https://bible-api.com/${encodeURIComponent(input)}?translation=web`;
+
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        if (data.error) {
+          output.textContent = 'Verse not found. Please check your input.';
+          return;
+        }
+
+        let reference = toBoldTitle(data.reference);
+        if (includeTranslation) {
+          reference += ' (' + toSmallCaps(data.translation_id || 'web') + ')';
+        }
+
+        const verses = data.verses.map(v =>
+          toSuperscript(v.verse) + ' ' + toVerseText(v.text.trim())
+        ).join(' ');
+
+        output.textContent = reference + '\n' + verses;
+      } catch (e) {
+        output.textContent = 'Something went wrong fetching the verse.';
+        console.error(e);
+      }
+    }
+
+    function copyOutput() {
+      const output = document.getElementById('output');
+      navigator.clipboard.writeText(output.textContent).then(() => {
+        alert('Formatted text copied!');
+      });
+    }
+
+    function shareOutput() {
+      const text = document.getElementById('output').textContent;
+      if (navigator.share) {
+        navigator.share({
+          title: 'Formatted Bible Verse',
+          text: text
+        }).catch(err => console.error('Share failed:', err));
+      } else {
+        alert("Your browser doesn't support sharing.");
+      }
+    }
+
+    function toggleTranslation() {
+      includeTranslation = !includeTranslation;
+      document.getElementById('toggleTranslationBtn').textContent =
+        includeTranslation ? 'Hide Translation' : 'Show Translation';
+      fetchAndFormat();
+    }
+  </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
